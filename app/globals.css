@@ -1,0 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat+Brush&family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-cream: #F4EFE6;
+  --ink-black: #14110F;
+  --chilli-red: #E4262B;
+  --curry-green: #1F6F4A;
+  --lime-zap: #C8F169;
+
+  --font-display: 'Bagel Fat One', cursive, sans-serif;
+  --font-body: 'Familjen Grotesk', -apple-system, sans-serif;
+  --font-sticker: 'Caveat Brush', cursive;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-black);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Halftone dot pattern overlay for Tamil cinema poster texture */
+.bg-halftone {
+  background-color: var(--bg-cream);
+  background-image: radial-gradient(var(--ink-black) 0.75px, transparent 0.75px), radial-gradient(var(--ink-black) 0.75px, var(--bg-cream) 0.75px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+  opacity: 1;
+}
+
+.bg-halftone-dense {
+  background-image: radial-gradient(#14110F 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+
+/* Hard offset retro borders and shadows */
+.retro-border {
+  border: 3px solid var(--ink-black);
+}
+
+.retro-border-sm {
+  border: 2px solid var(--ink-black);
+}
+
+.retro-shadow-sm {
+  box-shadow: 2px 2px 0px var(--ink-black);
+}
+
+.retro-shadow {
+  box-shadow: 4px 4px 0px var(--ink-black);
+}
+
+.retro-shadow-lg {
+  box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+.retro-shadow-xl {
+  box-shadow: 8px 8px 0px var(--ink-black);
+}
+
+.retro-shadow-red {
+  box-shadow: 4px 4px 0px var(--chilli-red);
+}
+
+.retro-shadow-lime {
+  box-shadow: 4px 4px 0px var(--lime-zap);
+}
+
+/* Press interaction for arcade buttons */
+.retro-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px var(--ink-black);
+}
+
+/* Hand-cut Sticker aesthetic */
+.sticker-badge {
+  display: inline-block;
+  font-family: var(--font-sticker);
+  background-color: var(--lime-zap);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  box-shadow: 2px 2px 0px var(--ink-black);
+  padding: 2px 8px;
+  transform: rotate(-2deg);
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.stamp-red {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  color: var(--chilli-red);
+  border: 3px dashed var(--chilli-red);
+  padding: 4px 10px;
+  transform: rotate(-6deg);
+  display: inline-block;
+  letter-spacing: 1px;
+}
+
+/* Marquee continuous scroll */
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+}
+
+.marquee-content {
+  display: inline-flex;
+  animation: marquee 18s linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Prevent blue focus rings */
+*:focus-visible {
+  outline: 3px solid var(--ink-black) !important;
+  outline-offset: 2px;
+}
+
+/* Respect user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

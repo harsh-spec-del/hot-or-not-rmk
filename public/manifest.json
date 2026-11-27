@@ -1,0 +1,23 @@
+{
+  "name": "HOT OR NOT · RMKEC",
+  "short_name": "HOT RMKEC",
+  "description": "Facemash-style campus ranking for R.M.K. Engineering College",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4EFE6",
+  "theme_color": "#E4262B",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

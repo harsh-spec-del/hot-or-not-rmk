@@ -1,0 +1,50 @@
+{
+  "name": "hot-or-not-rmkec",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node scripts/serve-out.mjs",
+    "preview": "npm run build && node scripts/serve-out.mjs",
+    "test": "node --experimental-strip-types scripts/run-acceptance-tests.mjs",
+    "test:live": "node scripts/audit-live-db.mjs",
+    "test:e2e-db": "node scripts/audit-isolation.mjs",
+    "test:all": "npm test && npm run test:live && npm run test:e2e-db",
+    "db:migrate": "node scripts/apply-migrations.mjs",
+    "db:storage": "node scripts/setup-storage.mjs",
+    "db:setup": "npm run db:migrate && npm run db:storage",
+    "db:find-region": "node scripts/find-db-region.mjs",
+    "db:rpc": "node scripts/show-rpc.mjs",
+    "load-test": "node scripts/load-test.mjs",
+    "deploy:firebase": "npm run build && npx -y firebase-tools deploy --only hosting",
+    "deploy": "npm run deploy:firebase"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.5.1",
+    "@supabase/supabase-js": "^2.45.6",
+    "canvas-confetti": "^1.9.3",
+    "clsx": "^2.1.1",
+    "firebase": "^13.0.0",
+    "framer-motion": "^11.11.9",
+    "lucide-react": "^0.453.0",
+    "next": "^14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.5.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.2",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^20.17.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "bcryptjs": "^3.0.3",
+    "pg": "^8.23.1",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3"
+  }
+}
