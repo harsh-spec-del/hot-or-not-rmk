@@ -15,8 +15,10 @@
  *   - Everything reads and writes through SECURITY DEFINER RPCs. The client
  *     never issues a write the server did not authorise.
  *   - No secret ever reaches the bundle: only the publishable anon key.
- *   - Girls stay anonymous. No email address is ever requested for display
- *     outside of the login form itself.
+ *   - Girls stay anonymous to every student. Judge emails are returned only by
+ *     `admin_dashboard()`, which rejects any caller that is not the reserved
+ *     admin, so the vault can investigate vote manipulation without widening
+ *     what a student can read.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -221,15 +223,23 @@ export interface AdminDashboard {
   recent_votes: Array<{
     id: string;
     voter: string;
+    voter_id: string | null;
     winner: string;
     loser: string;
     delta_note: "UPSET" | "favourite";
     created_at: string;
   }>;
-  /** Never an email: girls stay anonymous even to admin. */
-  recent_signups: Array<{ id: string; label: string; role: Role; banned: boolean; created_at: string }>;
+  /** Vault-only. `email` is returned by `admin_dashboard()` alone. */
+  recent_signups: Array<{ id: string; label: string; role: Role; email: string | null; banned: boolean; created_at: string }>;
   voter_watch: Array<{
+    user_id: string;
     alias: string;
+    /** Vault-only identity, used to investigate vote manipulation. */
+    email: string | null;
+    banned: boolean;
+    joined_at: string;
+    last_active_date: string | null;
+    votes_today: number;
     votes_cast: number;
     energy_left: number;
     level: number;
@@ -1006,6 +1016,7 @@ export const api = {
       recent_votes: (data.recent_votes ?? []).map((v: any) => ({
         id: v.id,
         voter: v.voter_alias || "anonymous judge",
+        voter_id: v.voter_id ?? null,
         winner: v.winner_name,
         loser: v.loser_name,
         delta_note: v.is_upset ? "UPSET" : "favourite",
@@ -1015,11 +1026,18 @@ export const api = {
         id: s.id,
         label: s.label,
         role: s.role,
+        email: s.email ?? null,
         banned: s.banned === true,
         created_at: s.created_at,
       })),
       voter_watch: (data.voter_watch ?? []).map((v: any) => ({
+        user_id: v.user_id,
         alias: v.alias,
+        email: v.email ?? null,
+        banned: v.banned === true,
+        joined_at: v.joined_at,
+        last_active_date: v.last_active_date ?? null,
+        votes_today: v.votes_today ?? 0,
         votes_cast: v.votes_cast ?? 0,
         energy_left: v.energy_left ?? 0,
         level: v.level ?? 1,
@@ -1040,6 +1058,20 @@ export const api = {
     const { data, error } = await sb().rpc("admin_set_photo_status", {
       p_user_id: candidateId,
       p_status: status,
+    });
+    return !error && data?.success === true;
+  },
+
+  /**
+   * Suspends or reinstates a judge by opaque user id. The admin acts on the id
+   * shown in the vault, never on an identity looked up from an email, and the
+   * RPC re-checks `is_admin()` on the server.
+   */
+  async adminSetProfileBanned(userId: string, banned: boolean): Promise<boolean> {
+    if (!userId) return false;
+    const { data, error } = await sb().rpc("admin_set_profile_banned", {
+      p_user_id: userId,
+      p_banned: banned,
     });
     return !error && data?.success === true;
   },

@@ -96,6 +96,7 @@ export interface DBActivity {
     | "pause"
     | "resume"
     | "photo_moderated"
+    | "profile_banned"
     | "kill_switch"
     | "arena_change";
   actor: string;
@@ -1081,6 +1082,7 @@ class CampusDataStore {
     const recentVotes = this.votes.slice(-20).reverse().map((v) => ({
       id: v.id,
       voter: this.voters.get(v.voter_id)?.alias || v.voter_id.slice(0, 8),
+      voter_id: v.voter_id,
       winner: nameOf(v.winner_id),
       loser: nameOf(v.loser_id),
       delta_note: v.is_upset ? "UPSET" : "favourite",
@@ -1091,16 +1093,27 @@ class CampusDataStore {
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, 10)
       .map((p) => ({
+        id: p.id,
+        label: this.candidates.get(p.id)?.stage_name || this.voters.get(p.id)?.alias || "New account",
         email: p.email_canonical,
         role: p.role,
         banned: p.banned,
         created_at: p.created_at,
       }));
 
+    const today = new Date().toISOString().split("T")[0];
     const voterWatch = Array.from(this.voters.values()).map((v) => {
-      const cast = this.votes.filter((x) => x.voter_id === v.user_id).length;
+      const mine = this.votes.filter((x) => x.voter_id === v.user_id);
+      const cast = mine.length;
+      const profile = this.profiles.get(v.user_id);
       return {
+        user_id: v.user_id,
         alias: v.alias,
+        email: profile?.email_canonical ?? null,
+        banned: profile?.banned ?? false,
+        joined_at: profile?.created_at ?? new Date().toISOString(),
+        last_active_date: v.last_active_date,
+        votes_today: mine.filter((x) => String(x.created_at).slice(0, 10) === today).length,
         votes_cast: cast,
         energy_left: v.energy_left,
         level: v.level,
@@ -1134,6 +1147,16 @@ class CampusDataStore {
       return true;
     }
     return false;
+  }
+
+  public adminSetProfileBanned(userId: string, banned: boolean): boolean {
+    if (!this.isAdminSession(this.activeSessionUser?.email || "")) return false;
+    const profile = this.profiles.get(userId);
+    if (!profile) return false;
+    profile.banned = banned;
+    this.log("profile_banned", this.activeSessionUser?.email || "admin", `${profile.role} ${banned ? "banned" : "reinstated"}`);
+    this.persist();
+    return true;
   }
 
   public adminToggleVotingKillSwitch(): boolean {

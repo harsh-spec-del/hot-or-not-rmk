@@ -142,6 +142,21 @@ export default function AdminPage() {
     }
   };
 
+  const handleBanVoter = async (userId: string, alias: string, banned: boolean) => {
+    sounds.playTap();
+    try {
+      const ok = await api.adminSetProfileBanned(userId, banned);
+      setActionNotice(
+        ok
+          ? `${alias} is now ${banned ? "BANNED" : "REINSTATED"}.`
+          : "The server refused that judge action."
+      );
+      await refreshDashboard();
+    } catch (e: any) {
+      setActionNotice(e?.message || "That judge action failed to reach the server.");
+    }
+  };
+
   // If not authorized as the single admin
   if (!isAuthorized) {
     return (
@@ -520,27 +535,50 @@ export default function AdminPage() {
         {activeTab === "voters" && (
           <div className="bg-cream border-4 border-ink p-6 retro-shadow-lg">
             <h3 className="font-display text-xl text-ink uppercase mb-2">
-              ANTI-MANIPULATION & SUSPICIOUS VOTERS
+              JUDGE IDENTITIES & SUSPICIOUS VOTERS
             </h3>
             <p className="font-body text-xs text-ink-muted mb-4">
-              Real judges ranked by votes cast. BINGE flag marks 50-straight sessions for a closer look.
+              Vault-only view. Emails are returned by the server solely to this console so vote
+              manipulation can be traced to an account; students never see another judge&apos;s
+              email. BINGE marks a judge who emptied the battery 50 times in one sitting.
             </p>
 
             <div className="border-2 border-ink divide-y divide-ink font-mono text-xs">
-              <div className="p-3 bg-cream-dark font-bold flex justify-between">
-                <span>VOTER ALIAS</span>
-                <span>STATUS / DETECTIONS</span>
+              <div className="p-3 bg-cream-dark font-bold flex justify-between gap-2">
+                <span>JUDGE / EMAIL</span>
+                <span>ACTIVITY</span>
               </div>
               {(dashboard?.voter_watch?.length || 0) === 0 ? (
                 <div className="p-3 bg-cream text-ink-muted">No judges onboarded yet.</div>
               ) : (
                 dashboard.voter_watch.map((v: any) => (
-                  <div key={v.alias} className="p-3 bg-cream flex justify-between items-center">
-                    <div>
-                      <span className="font-bold">{v.alias}</span>
-                      <div className="text-[10px] text-ink-muted">Votes: {v.votes_cast} · Energy: {v.energy_left}/50 · Lv {v.level}</div>
+                  <div key={v.user_id} className="p-3 bg-cream flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold">{v.alias}</span>
+                        {v.banned && (
+                          <span className="bg-red text-cream px-1 text-[10px] font-black border border-ink">BANNED</span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-ink-muted break-all">{v.email || "no email on file"}</div>
+                      <div className="text-[10px] text-ink-muted">
+                        Joined {v.joined_at ? new Date(v.joined_at).toLocaleDateString() : "unknown"}
+                        {v.last_active_date ? ` · Last active ${v.last_active_date}` : ""}
+                      </div>
                     </div>
-                    <span className={`font-bold ${v.flag === "NORMAL" ? "text-green-dark" : "text-red"}`}>{v.flag}</span>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="text-right">
+                        <div className="font-bold">{v.votes_today} today · {v.votes_cast} total</div>
+                        <div className="text-[10px] text-ink-muted">Energy {v.energy_left}/50 · Lv {v.level}</div>
+                        <span className={`text-[10px] font-bold ${v.flag === "NORMAL" ? "text-green-dark" : "text-red"}`}>{v.flag}</span>
+                      </div>
+                      <button
+                        onClick={() => handleBanVoter(v.user_id, v.alias, !v.banned)}
+                        className={`px-2 py-1 text-[10px] font-black border-2 border-ink retro-shadow-sm ${v.banned ? "bg-lime text-ink" : "bg-red text-cream"}`}
+                      >
+                        {v.banned ? "REINSTATE" : "BAN"}
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
@@ -574,8 +612,8 @@ export default function AdminPage() {
               RECENT SIGNUPS
             </h4>
             <p className="font-mono text-[10px] text-ink-muted mb-2">
-              Email addresses are never returned by the server — girls stay anonymous even here,
-              and boys are known by their stage name.
+              Vault-only. Judge emails are shown here so duplicate accounts can be spotted; boys
+              are known by their stage name. Students never see either.
             </p>
             <div className="border-2 border-ink divide-y divide-ink font-mono text-xs max-h-48 overflow-y-auto">
               {(dashboard?.recent_signups?.length || 0) === 0 ? (
@@ -587,8 +625,7 @@ export default function AdminPage() {
                     <span className={`px-1 text-[10px] font-black border border-ink uppercase ${s.role === "boy" ? "bg-red text-cream" : "bg-lime text-ink"}`}>{s.role}</span>
                     {s.banned && <span className="text-red font-bold">BANNED</span>}
                     <span className="text-[10px] text-ink-muted ml-auto">
-                      {s.role === "girl" ? "identity hidden" : ""}
-                      {s.role === "girl" ? " · " : ""}
+                      {s.email ? `${s.email} · ` : ""}
                       {new Date(s.created_at).toLocaleString()}
                     </span>
                   </div>

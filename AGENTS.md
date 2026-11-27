@@ -35,8 +35,12 @@ policies plus `SECURITY DEFINER` RPCs that re-derive identity from the JWT.
 ## Rules that matter
 
 - Never add a service-role key or any secret to the client bundle.
-- Never weaken RLS. Girls must stay anonymous even to the admin; roles are
-  permanent and enforced by a database trigger.
+- Never weaken RLS. Roles are permanent and enforced by a database trigger.
+- Girls are anonymous to every student, and to each other. The one exception is
+  the admin vault: `admin_dashboard()` returns judge emails because vote
+  manipulation has to be traceable. Keep that exposure inside that single
+  `SECURITY DEFINER` function behind `admin_require()`; never add an email to
+  `profiles` RLS, a public view, or any student-facing RPC.
 - Photo visibility is decided in the database, never in the UI.
 - The arena must never render blank: every data path needs an explicit
   EMPTY / ERROR state.

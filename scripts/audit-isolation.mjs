@@ -489,7 +489,23 @@ async function createAccount(db, email) {
     report("ledger entry names both boys", d.recent_votes?.[0]?.winner_name && d.recent_votes?.[0]?.loser_name, `${d.recent_votes?.[0]?.winner_name} beat ${d.recent_votes?.[0]?.loser_name}`);
     report("dashboard returns the judge watch list", Array.isArray(d.voter_watch) && d.voter_watch.length === 3, `${d.voter_watch?.length} entr(ies)`);
     report("dashboard returns the signups feed", Array.isArray(d.recent_signups) && d.recent_signups.length === 5, `${d.recent_signups?.length} entr(ies)`);
-    report("signups feed never leaks a girl's email", JSON.stringify(d.recent_signups ?? []).includes("@rmkec.ac.in") === false, "no email addresses present");
+    const watchEmails = (d.voter_watch ?? []).map((v: any) => v.email ?? "");
+    report(
+      "the judge watch list carries each judge's email",
+      watchEmails.length === 3 && watchEmails.every((e: string) => e.includes("@rmkec.ac.in")),
+      `${watchEmails.filter(Boolean).length}/3`
+    );
+    const signupEmails = (d.recent_signups ?? []).map((s: any) => s.email ?? "");
+    report(
+      "the signups feed carries each account's email",
+      signupEmails.length === 5 && signupEmails.every((e: string) => e.includes("@rmkec.ac.in")),
+      `${signupEmails.filter(Boolean).length}/5`
+    );
+    report(
+      "the vote ledger carries the judge's opaque id",
+      typeof d.recent_votes?.[0]?.voter_id === "string",
+      `${d.recent_votes?.[0]?.voter_id}`
+    );
     report("dashboard reports voting state", d.voting_enabled === true, `voting_enabled=${d.voting_enabled}`);
 
     // Moderation actually works end to end.

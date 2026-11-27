@@ -26,7 +26,7 @@ Boys are candidates; girls are anonymous judges; an Elo ranking engine powers ca
    - Dashboard provides: Rank, HEAT score (`Elo - 700`), win rate %, "picked X times today" counter, rank-movement banner, pause/hide toggle, and a client-side canvas share card generator.
 5. **Judges (Girls):**
    - Anonymous judges only. They can never upload photos or appear in duels.
-   - **Absolute Anonymity:** Boys cannot `SELECT` from `voters`, `votes`, or `duels_issued`. RLS and database grants revoke access. Boys never see who voted or girl aliases.
+   - **Anonymity scope:** Boys, and judges themselves, cannot `SELECT` from `voters`, `votes`, or `duels_issued`; RLS and database grants revoke access. Boys never see who voted or girl aliases. The single exception is the admin vault: `admin_dashboard()` returns judge emails to the reserved admin address only, because vote manipulation cannot be investigated otherwise. Any other caller — including a judge holding a valid session — is rejected by `admin_require()`.
    - Energy system: **50 votes per round**. Reaching 0 triggers a 12-hour cooldown with a live countdown display.
    - No repeat pairs: A girl never sees the same pair twice in either order (`UNIQUE(voter_id, least(a,b), greatest(a,b))`).
 6. **Elo Engine & Anti-Manipulation:**
@@ -208,6 +208,7 @@ Client-side checks can be bypassed by malicious actors sending raw API requests.
 2. **Leaderboard Rookie Status:** A boy enters the public Top 50 leaderboard as soon as he has completed at least one duel. The board stays empty on a fresh campus until the first vote, which is the intended launch behaviour.
 3. **Kindness Rule Threshold:** Exact rank positions are displayed only for ranks 1 through 50. For ranks below 50, candidates see a respectful percentile tier (e.g. "Top 35%"), ensuring a supportive campus vibe.
 4. **Web Audio Synthesizer:** Sound effects are generated client-side using pure Web Audio API sine/square waveforms, requiring zero external audio downloads, zero latency, and remaining default OFF with a persistent toggle.
+5. **Admin can see judge emails — nobody else can.** The owner needs to trace vote manipulation to an account, so `admin_dashboard()` returns each judge's email, join time, last activity and vote counts, and `recent_votes` carries `voter_id`. The exposure is deliberately narrow: `profiles` RLS is unchanged, so a judge still cannot read another judge's row, and `admin_require()` raises `Permission Denied` for every caller that is not `admin@rmkec.ac.in`. The vault also gained a BAN / REINSTATE action (`admin_set_profile_banned`) so a suspicious account can be suspended by opaque id without further identity lookup.
 
 ---
 
