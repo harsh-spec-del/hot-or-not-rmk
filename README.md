@@ -205,7 +205,7 @@ Client-side checks can be bypassed by malicious actors sending raw API requests.
 ## 8. ASSUMPTIONS & DESIGN DECISIONS
 
 1. **Authentication is email + password only.** There is no OAuth provider and no `AUTH_MODE` flag: Supabase Auth issues a session for `*@rmkec.ac.in`, and the database trigger enforces the domain plus role immutability regardless of how the session was minted. Sign-up uses Supabase's built-in email flow, so **Confirm email should be OFF** for a campus rollout — otherwise students get a verification link first and land on a "signed out" page.
-2. **Leaderboard Rookie Status:** A boy enters the public Top 50 leaderboard only after completing at least 10 duels to stabilize initial Elo volatility.
+2. **Leaderboard Rookie Status:** A boy enters the public Top 50 leaderboard as soon as he has completed at least one duel. The board stays empty on a fresh campus until the first vote, which is the intended launch behaviour.
 3. **Kindness Rule Threshold:** Exact rank positions are displayed only for ranks 1 through 50. For ranks below 50, candidates see a respectful percentile tier (e.g. "Top 35%"), ensuring a supportive campus vibe.
 4. **Web Audio Synthesizer:** Sound effects are generated client-side using pure Web Audio API sine/square waveforms, requiring zero external audio downloads, zero latency, and remaining default OFF with a persistent toggle.
 

@@ -647,7 +647,7 @@ class CampusDataStore {
           : "only_one_candidate_in_scope";
       return {
         status: "EMPTY",
-        message: "Tell more of your known boys to jump in!",
+        message: "Your boys haven't got enough balls.",
         reason,
         scope: { year: effYear, dept: effDept, section: effSection },
       };
@@ -669,7 +669,7 @@ class CampusDataStore {
     if (candidateBPool.length === 0) {
       return {
         status: "EMPTY",
-        message: "Tell more of your known boys to jump in!",
+        message: "Your boys haven't got enough balls.",
         reason: "all_pairs_already_judged",
         scope: { year: effYear, dept: effDept, section: effSection },
       };
@@ -873,7 +873,7 @@ class CampusDataStore {
       if (scopeYear && c.year !== scopeYear) return false;
       if (scopeDept && scopeDept !== "ALL" && c.dept !== scopeDept) return false;
       if (scopeSection && scopeSection !== "ALL" && c.section !== scopeSection) return false;
-      return c.duels >= 10; // Leaderboard eligibility
+      return c.duels >= 1; // Leaderboard eligibility
     });
 
     const now = Date.now();
@@ -940,7 +940,7 @@ class CampusDataStore {
 
   public getHallOfFame() {
     const liveEligible = Array.from(this.candidates.values())
-      .filter((c) => c.photo_status === "live" && !c.paused && c.duels >= 10)
+      .filter((c) => c.photo_status === "live" && !c.paused && c.duels >= 1)
       .sort((a, b) => b.elo - a.elo);
 
     const overall = liveEligible.length > 0 ? {

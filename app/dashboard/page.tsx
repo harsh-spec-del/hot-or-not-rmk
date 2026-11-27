@@ -332,7 +332,7 @@ export default function BoyDashboardPage() {
                 {stats.rank_exact ? `#${stats.rank_exact}` : stats.tier_display || "UNRANKED"}
               </div>
               <span className="font-mono text-[11px] text-ink-muted">
-                {stats.rank_exact ? "Top 50 Campus Leaderboard" : stats.tier_display ? "Kindness Tier" : "Needs 10 duels"}
+                {stats.rank_exact ? "Top 50 Campus Leaderboard" : stats.tier_display ? "Kindness Tier" : "Unranked - no duels yet"}
               </span>
             </div>
 

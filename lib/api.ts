@@ -669,7 +669,7 @@ export const api = {
     if (data.status === "EMPTY") {
       return {
         status: "EMPTY",
-        message: data.message ?? "Tell more of your known boys to jump in!",
+        message: data.message ?? "Your boys haven't got enough balls.",
         reason: data.reason,
         scope: data.scope,
       };

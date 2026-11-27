@@ -298,7 +298,7 @@ export default function LeaderboardPage() {
                   register through the candidate portal.
                 </>
               ) : (
-                "No candidates found matching this filter scope with at least 10 duels."
+                "No judged candidates in this filter scope yet. A boy appears as soon as he has faced at least one duel."
               )}
             </div>
           ) : (

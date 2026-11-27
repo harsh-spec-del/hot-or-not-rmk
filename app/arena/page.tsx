@@ -469,7 +469,7 @@ export default function ArenaPage() {
               SCOPE EXHAUSTED
             </Sticker>
             <h2 className="font-display text-2xl sm:text-3xl text-ink mt-3">
-              Tell more of your known boys to jump in!
+              Your boys haven't got enough balls.
             </h2>
             <p className="font-body text-xs sm:text-sm text-ink-muted mt-2">
               {duel?.reason === "campus_empty"

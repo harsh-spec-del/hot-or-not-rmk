@@ -173,12 +173,12 @@ const correctScope =
 const exhausted = campusStore.nextDuel(1, "MECH", "F");
 const correctExhaustedCopy =
   exhausted.status === "EMPTY" &&
-  exhausted.message === "Tell more of your known boys to jump in!";
+  exhausted.message === "Your boys haven't got enough balls.";
 
 assert(
   correctScope && correctExhaustedCopy,
   7,
-  "Cohort scope filters work & exhaustion returns 'Tell more of your known boys to jump in!'"
+  "Cohort scope filters work & exhaustion returns 'Your boys haven't got enough balls.'"
 );
 
 // TEST 8: A forged vote without a valid duel_id is rejected.
