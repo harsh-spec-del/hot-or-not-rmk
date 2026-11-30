@@ -26,6 +26,26 @@ const BANNED_WORDS = [
  */
 export const RESERVED_EMAILS = ["admin@rmkec.ac.in"];
 
+/**
+ * Cohort lock for this launch: one batch, one department, one contiguous block
+ * of roll numbers. Changing the block later means editing these constants and
+ * shipping a new migration - not loosening the check.
+ */
+export const STUDENT_EMAIL_MIN = 0;
+export const STUDENT_EMAIL_MAX = 310;
+export const STUDENT_EMAIL_RANGE_ERROR =
+  "Don't fuck around: only 25CS000-25CS310 @rmkec.ac.in accounts are allowed.";
+
+/** True when the local part is `25cs###` and the number is inside the block. */
+export function isStudentEmailInRange(cleanEmail: string): boolean {
+  const at = cleanEmail.lastIndexOf("@");
+  if (at <= 0) return false;
+  const local = cleanEmail.slice(0, at);
+  if (!/^25cs\d{3}$/.test(local)) return false;
+  const serial = Number(local.slice(-3));
+  return serial >= STUDENT_EMAIL_MIN && serial <= STUDENT_EMAIL_MAX;
+}
+
 export function isReservedEmail(rawEmail: string): boolean {
   if (!rawEmail || typeof rawEmail !== "string") return false;
   return RESERVED_EMAILS.includes(rawEmail.trim().toLowerCase());
@@ -86,6 +106,12 @@ export function validateRmkecEmail(
       cleanEmail: clean,
       error: "This address is reserved for the campus admin console. Use the admin login page.",
     };
+  }
+
+  // Cohort lock: this launch accepts 25CS000-25CS310 only. The vault identity
+  // is exempt so the admin can still sign in while the student range is closed.
+  if (!(opts.allowReserved && RESERVED_EMAILS.includes(clean)) && !isStudentEmailInRange(clean)) {
+    return { valid: false, cleanEmail: clean, error: STUDENT_EMAIL_RANGE_ERROR };
   }
 
   return { valid: true, cleanEmail: clean };

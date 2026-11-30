@@ -3,17 +3,17 @@
  * Validates all 13 Master Prompt Acceptance Criteria
  */
 
-import { validateRmkecEmail } from "../lib/auth-service.ts";
+import { validateRmkecEmail, STUDENT_EMAIL_RANGE_ERROR } from "../lib/auth-service.ts";
 import { campusStore } from "../lib/data-store.ts";
 import fs from "fs";
 import path from "path";
 
 console.log("==================================================================");
-console.log("RMKEC FACEMASH: RUNNING AUTOMATED ACCEPTANCE TEST SUITE (14 RULES)");
+console.log("RMKEC FACEMASH: RUNNING AUTOMATED ACCEPTANCE TEST SUITE (15 RULES)");
 console.log("==================================================================\n");
 
 let passedCount = 0;
-let totalCount = 14;
+let totalCount = 15;
 
 function assert(condition, testNum, testName, details = "") {
   if (condition) {
@@ -33,7 +33,7 @@ function assert(condition, testNum, testName, details = "") {
 // relying on shipped demo data.
 // ---------------------------------------------------------------------------
 function registerCandidate(idx, { year, dept, section, elo = 1200, duels = 0, wins = 0 }) {
-  campusStore.login(`fixture.boy${idx}@rmkec.ac.in`, "boy", "boy-password");
+  campusStore.login(`25cs${String(idx).padStart(3, "0")}@rmkec.ac.in`, "boy", "boy-password");
   campusStore.onboardBoy(`Fixture Boy #${idx}`, year, dept, section, `/avatars/avatar${((idx - 1) % 12) + 1}.svg`);
   // on-boarded candidates start at a fixed 1200 baseline
   const uid = campusStore.getSession().id;
@@ -65,7 +65,7 @@ registerCandidate(14, { year: 3, dept: "ECE", section: "A", elo: 1180, duels: 15
 const nonRmkec1 = validateRmkecEmail("student@gmail.com");
 const nonRmkec2 = validateRmkecEmail("intruder@yahoo.com");
 const nonRmkec3 = validateRmkecEmail("hacker@rmkec.org");
-const validRmkec = validateRmkecEmail("student.cs@rmkec.ac.in");
+const validRmkec = validateRmkecEmail("25cs015@rmkec.ac.in");
 
 assert(
   !nonRmkec1.valid && !nonRmkec2.valid && !nonRmkec3.valid && validRmkec.valid,
@@ -74,10 +74,10 @@ assert(
 );
 
 // TEST 2: Email containing '+' is rejected. Second account on same college mail impossible.
-const plusEmail = validateRmkecEmail("student+alias@rmkec.ac.in");
-const firstLogin = campusStore.login("test.unique@rmkec.ac.in", "girl");
+const plusEmail = validateRmkecEmail("25cs016+alias@rmkec.ac.in");
+const firstLogin = campusStore.login("25cs017@rmkec.ac.in", "girl");
 // Attempt second account on same mail with different role
-const secondLogin = campusStore.login("test.unique@rmkec.ac.in", "boy");
+const secondLogin = campusStore.login("25cs017@rmkec.ac.in", "boy");
 
 assert(
   !plusEmail.valid && firstLogin.success && !secondLogin.success,
@@ -86,7 +86,7 @@ assert(
 );
 
 // TEST 3: Role cannot be changed by the user after onboarding.
-const roleTamperAttempt = campusStore.login("test.unique@rmkec.ac.in", "boy");
+const roleTamperAttempt = campusStore.login("25cs017@rmkec.ac.in", "boy");
 assert(
   !roleTamperAttempt.success && roleTamperAttempt.error.includes("permanent"),
   3,
@@ -94,7 +94,7 @@ assert(
 );
 
 // TEST 4: A boy cannot read any girl data through any query or RPC.
-campusStore.login("boy1@rmkec.ac.in", "boy");
+campusStore.login("25cs018@rmkec.ac.in", "boy");
 const boyStats = campusStore.getMyStats();
 // Verify boy cannot see voter aliases, votes, or any girl identity
 const girlDataExposed = (boyStats && ("alias" in boyStats || "cooldown_until" in boyStats));
@@ -107,7 +107,7 @@ assert(
 );
 
 // TEST 5: A girl can never be served the same pair twice (either order).
-campusStore.login("judge.unique@rmkec.ac.in", "girl");
+campusStore.login("25cs019@rmkec.ac.in", "girl");
 const seenPairKeys = new Set();
 let duplicateFound = false;
 
@@ -137,7 +137,7 @@ assert(
 );
 
 // TEST 6: After 50 votes the 51st is blocked server-side. Cooldown is 12h.
-campusStore.login("judge.battery@rmkec.ac.in", "girl");
+campusStore.login("25cs020@rmkec.ac.in", "girl");
 let votesCast = 0;
 let blocked51 = false;
 let cooldownActive = false;
@@ -162,7 +162,7 @@ assert(
 );
 
 // TEST 7: Scope filters work: Y2+CSE+ALL returns only Y2 CSE boys. Exhausted shows exact copy.
-campusStore.login("judge.scope@rmkec.ac.in", "girl");
+campusStore.login("25cs021@rmkec.ac.in", "girl");
 const cseY2Duel = campusStore.nextDuel(2, "CSE", "ALL");
 const correctScope =
   cseY2Duel.status === "READY" &&
@@ -190,11 +190,11 @@ assert(
 );
 
 // TEST 9: Paused or hidden boy disappears from duels and leaderboard.
-campusStore.login("boy.pause@rmkec.ac.in", "boy");
+campusStore.login("25cs022@rmkec.ac.in", "boy");
 campusStore.onboardBoy("Pausing Boy #99", 3, "CSE", "A", "/avatars/avatar1.svg");
 campusStore.togglePause(); // Paused = true
 
-campusStore.login("judge.check@rmkec.ac.in", "girl");
+campusStore.login("25cs023@rmkec.ac.in", "girl");
 const lbAfterPause = campusStore.getLeaderboard();
 const boyInLeaderboard = lbAfterPause.top50.some((b) => b.stage_name === "Pausing Boy #99");
 
@@ -214,7 +214,7 @@ assert(
 );
 
 // TEST 11: Admin console requires the reserved email AND a live vault session.
-const nonAdminRes = campusStore.getAdminDashboard("hacker@rmkec.ac.in");
+const nonAdminRes = campusStore.getAdminDashboard("25cs024@rmkec.ac.in");
 // Student signup with the reserved admin address must be rejected outright.
 const reservedSignup = campusStore.login("admin@rmkec.ac.in", "girl", "password123");
 // No vault session yet -> even the correct email gets nothing.
@@ -269,6 +269,35 @@ assert(
   !containsBanned,
   13,
   "Strict visual palette enforcement: ZERO purple, blue, or orange in tailwind config"
+);
+
+// TEST 15: Cohort lock. This launch accepts 25CS000-25CS310 only, and the
+// blunt refusal is the same message the database trigger raises.
+const rangeOk = [
+  "25cs000@rmkec.ac.in",
+  "25cs001@rmkec.ac.in",
+  "25cs155@rmkec.ac.in",
+  "25cs310@rmkec.ac.in",
+];
+const rangeBad = [
+  "25cs311@rmkec.ac.in",
+  "25cs999@rmkec.ac.in",
+  "24cs001@rmkec.ac.in",
+  "25cs01@rmkec.ac.in",
+  "25cs0001@rmkec.ac.in",
+  "25it001@rmkec.ac.in",
+  "student@rmkec.ac.in",
+];
+const okAll = rangeOk.every((e) => validateRmkecEmail(e).valid);
+const badAll = rangeBad.every((e) => {
+  const r = validateRmkecEmail(e);
+  return !r.valid && r.error === STUDENT_EMAIL_RANGE_ERROR;
+});
+assert(
+  okAll && badAll,
+  15,
+  "Cohort lock: only 25CS000-25CS310 accepted, anything else gets 'Don't fuck around'",
+  `ok=${okAll} bad=${badAll}`
 );
 
 console.log("\n==================================================================");

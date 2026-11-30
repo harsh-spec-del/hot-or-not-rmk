@@ -14,6 +14,7 @@ Boys are candidates; girls are anonymous judges; an Elo ranking engine powers ca
    - Enforced at **UI level** (real-time regex validation), **Server API level** (auth callbacks and server actions), and **Database level** (PostgreSQL `BEFORE INSERT OR UPDATE` trigger on `auth.users` that raises an exception if the email domain is not exactly `rmkec.ac.in`).
    - Emails are canonicalized (`trim().toLowerCase()`).
    - Any local part containing `+` (e.g. `user+alias@rmkec.ac.in`) is strictly rejected to prevent multi-accounting.
+   - **Cohort lock for this launch:** only `25cs000@rmkec.ac.in` through `25cs310@rmkec.ac.in` may register. The trigger rejects anything else — `25cs311`, `25cs999`, `24cs001`, `25cs01` — with `Don't fuck around: only 25CS000-25CS310 @rmkec.ac.in accounts are allowed.` Migrations and the admin bootstrap connect as `postgres` and skip the range check; real signups arrive as `supabase_auth_admin` and never do. Changing the block later means a new migration, not an edit to the old one.
 2. **Single Account Across Roles:**
    - Enforced with a `UNIQUE` index on `profiles.email_canonical`.
    - A college email can never hold more than one account across both roles.

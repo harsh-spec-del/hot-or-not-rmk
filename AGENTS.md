@@ -41,6 +41,11 @@ policies plus `SECURITY DEFINER` RPCs that re-derive identity from the JWT.
   manipulation has to be traceable. Keep that exposure inside that single
   `SECURITY DEFINER` function behind `admin_require()`; never add an email to
   `profiles` RLS, a public view, or any student-facing RPC.
+- Student signups are locked to `25cs000`–`25cs310@rmkec.ac.in` for this launch.
+  The range lives in two places on purpose: `validateRmkecEmail()` for instant
+  feedback and the `check_rmkec_email_domain()` trigger for the real gate. Change
+  both, plus a new migration, when the batch changes. Direct SQL as `postgres`
+  is exempt so the admin bootstrap and audit fixtures still work.
 - Photo visibility is decided in the database, never in the UI.
 - The arena must never render blank: every data path needs an explicit
   EMPTY / ERROR state.
