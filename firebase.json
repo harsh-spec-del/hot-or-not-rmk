@@ -1,6 +1,7 @@
 {
   "hosting": {
     "public": "out",
+    "predeploy": ["node scripts/verify-build.mjs"],
     "cleanUrls": true,
     "trailingSlash": false,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],

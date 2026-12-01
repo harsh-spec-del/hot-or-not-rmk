@@ -238,6 +238,8 @@ npm run deploy                                       # = build + firebase deploy
 
 `firebase.json` already carries the security headers (`nosniff`, `DENY` framing, referrer policy, HSTS, permissions policy) and the cache rules (immutable `/_next/static`, `no-cache` on HTML/RSC payloads) that `headers()` used to set - `headers()` is ignored by `next build` when `output: "export"` is on, so it lives there now.
 
+`firebase.json` also declares a `predeploy` hook (`scripts/verify-build.mjs`) that refuses to upload unless `out/` is this app: it checks for `index.html`, `404.html` and the app's routes, and rejects a foreign export. It exists because the site was once overwritten by another project's build, which replaced `index.html` and made every route return Firebase's default "Page Not Found". Deploy only from this directory, and never point another project's `firebase deploy` at `hot-or-not-rmk`.
+
 ### Keep-alive (so Supabase never auto-pauses the free project)
 
 `.github/workflows/keepalive.yml` runs every 3 days and executes one read-only RPC against PostgREST. Add two repository secrets:
