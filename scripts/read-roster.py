@@ -26,6 +26,9 @@ DEST = sys.argv[2] if len(sys.argv) > 2 else "supabase/roster.local.json"
 
 BOY_UNCERTAIN = {"026", "110", "112"}
 
+# Rolls the owner confirmed outside the sheet. 000 exists and is female.
+EXTRA = {"25cs000@rmkec.ac.in": "girl"}
+
 
 def roll_of(email: str):
     local, _, domain = email.partition("@")
@@ -71,6 +74,8 @@ def main() -> int:
             continue
 
         roster[email] = gender
+
+    roster.update(EXTRA)
 
     out = [{"email": email, "gender": gender} for email, gender in sorted(roster.items())]
     with open(DEST, "w", encoding="utf-8") as f:

@@ -271,16 +271,17 @@ assert(
   "Strict visual palette enforcement: ZERO purple, blue, or orange in tailwind config"
 );
 
-// TEST 15: Cohort lock. This launch accepts 25CS000-25CS310 only, and the
+// TEST 15: Cohort lock. This launch accepts 25CS000-25CS314 only, and the
 // blunt refusal is the same message the database trigger raises.
 const rangeOk = [
   "25cs000@rmkec.ac.in",
   "25cs001@rmkec.ac.in",
   "25cs155@rmkec.ac.in",
   "25cs310@rmkec.ac.in",
+  "25cs314@rmkec.ac.in",
 ];
 const rangeBad = [
-  "25cs311@rmkec.ac.in",
+  "25cs315@rmkec.ac.in",
   "25cs999@rmkec.ac.in",
   "24cs001@rmkec.ac.in",
   "25cs01@rmkec.ac.in",
@@ -296,7 +297,7 @@ const badAll = rangeBad.every((e) => {
 assert(
   okAll && badAll,
   15,
-  "Cohort lock: only 25CS000-25CS310 accepted, anything else gets 'Don't fuck around'",
+  "Cohort lock: only 25CS000-25CS314 accepted, anything else gets 'Don't fuck around'",
   `ok=${okAll} bad=${badAll}`
 );
 

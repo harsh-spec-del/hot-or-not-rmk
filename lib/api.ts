@@ -471,10 +471,6 @@ export const api = {
   },
 
   /**
-   * Reads (or first writes) the caller's campus role. A mismatch is refused
-   * here and again by the role-immutability trigger in the database.
-   */
-  /**
    * The roster's answer for the signed-in caller. Returns null when the caller
    * is not on the roster, which means no gender rule can be applied to them.
    * The RPC only ever reveals the caller's own row.
@@ -485,18 +481,16 @@ export const api = {
     return data === "boy" || data === "girl" ? (data as Role) : null;
   },
 
+  /**
+   * Reads (or first writes) the caller's campus role.
+   *
+   * Existing profiles are never re-judged: the roster gate applies to the first
+   * claim only, so accounts created before the roster existed keep working.
+   * A wrong first choice is refused here and again by the database trigger.
+   */
   async claimRole(email: string, requestedRole: Role): Promise<AuthResult> {
     const user = await rawUser();
     if (!user) return { success: false, error: "Sign in failed. Please try again." };
-
-    // The roster decides, not the toggle. Checked before a profile exists so a
-    // wrong choice never creates one; the database trigger repeats the check.
-    const expected = await this.myExpectedRole();
-    if (expected && expected !== requestedRole) {
-      await sb().auth.signOut();
-      cachedSession = undefined;
-      return { success: false, error: genderMismatchMessage(expected) };
-    }
 
     const { data: existing, error: readErr } = await sb()
       .from("profiles")
@@ -522,6 +516,15 @@ export const api = {
       }
       cachedSession = { id: user.id, email, role: existing.role as Role };
       return { success: true, profile: existing as DBProfile };
+    }
+
+    // First sign-in: the roster decides, not the toggle. Existing profiles have
+    // already returned above, so nobody who was here before this rule is blocked.
+    const expected = await this.myExpectedRole();
+    if (expected && expected !== requestedRole) {
+      await sb().auth.signOut();
+      cachedSession = undefined;
+      return { success: false, error: genderMismatchMessage(expected) };
     }
 
     // First sign-in: claim the role. Only the owner of this mailbox can reach

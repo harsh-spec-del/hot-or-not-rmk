@@ -32,9 +32,9 @@ export const RESERVED_EMAILS = ["admin@rmkec.ac.in"];
  * shipping a new migration - not loosening the check.
  */
 export const STUDENT_EMAIL_MIN = 0;
-export const STUDENT_EMAIL_MAX = 310;
+export const STUDENT_EMAIL_MAX = 314;
 export const STUDENT_EMAIL_RANGE_ERROR =
-  "Don't fuck around: only 25CS000-25CS310 @rmkec.ac.in accounts are allowed.";
+  "Don't fuck around: only 25CS000-25CS314 @rmkec.ac.in accounts are allowed.";
 
 /** True when the local part is `25cs###` and the number is inside the block. */
 export function isStudentEmailInRange(cleanEmail: string): boolean {
@@ -116,7 +116,7 @@ export function validateRmkecEmail(
     };
   }
 
-  // Cohort lock: this launch accepts 25CS000-25CS310 only. The vault identity
+  // Cohort lock: this launch accepts 25CS000-25CS314 only. The vault identity
   // is exempt so the admin can still sign in while the student range is closed.
   if (!(opts.allowReserved && RESERVED_EMAILS.includes(clean)) && !isStudentEmailInRange(clean)) {
     return { valid: false, cleanEmail: clean, error: STUDENT_EMAIL_RANGE_ERROR };

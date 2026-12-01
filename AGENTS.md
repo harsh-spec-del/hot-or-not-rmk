@@ -45,7 +45,7 @@ policies plus `SECURITY DEFINER` RPCs that re-derive identity from the JWT.
   `tr_profiles_roster_gender` must stay in front of every profile insert. The
   roster data lives only in `supabase/roster.local.json` (gitignored: real
   student data, public repo). Load it with `npm run db:roster`.
-- Student signups are locked to `25cs000`–`25cs310@rmkec.ac.in` for this launch.
+- Student signups are locked to `25cs000`–`25cs314@rmkec.ac.in` for this launch.
   The range lives in two places on purpose: `validateRmkecEmail()` for instant
   feedback and the `check_rmkec_email_domain()` trigger for the real gate. Change
   both, plus a new migration, when the batch changes. Direct SQL as `postgres`
