@@ -3,17 +3,17 @@
  * Validates all 13 Master Prompt Acceptance Criteria
  */
 
-import { validateRmkecEmail, STUDENT_EMAIL_RANGE_ERROR } from "../lib/auth-service.ts";
+import { validateRmkecEmail, STUDENT_EMAIL_RANGE_ERROR, genderMismatchMessage } from "../lib/auth-service.ts";
 import { campusStore } from "../lib/data-store.ts";
 import fs from "fs";
 import path from "path";
 
 console.log("==================================================================");
-console.log("RMKEC FACEMASH: RUNNING AUTOMATED ACCEPTANCE TEST SUITE (15 RULES)");
+console.log("RMKEC FACEMASH: RUNNING AUTOMATED ACCEPTANCE TEST SUITE (16 RULES)");
 console.log("==================================================================\n");
 
 let passedCount = 0;
-let totalCount = 15;
+let totalCount = 16;
 
 function assert(condition, testNum, testName, details = "") {
   if (condition) {
@@ -298,6 +298,17 @@ assert(
   15,
   "Cohort lock: only 25CS000-25CS310 accepted, anything else gets 'Don't fuck around'",
   `ok=${okAll} bad=${badAll}`
+);
+
+// TEST 16: The role/gender refusal is single-sourced, so the form, the client
+// guard and the database trigger cannot drift apart.
+const boyMsg = genderMismatchMessage("boy");
+const girlMsg = genderMismatchMessage("girl");
+assert(
+  boyMsg === "Don't fuck around you are a boy" && girlMsg === "Don't fuck around you are a girl",
+  16,
+  "Role mismatch warning names the student's own gender",
+  `${boyMsg} / ${girlMsg}`
 );
 
 console.log("\n==================================================================");

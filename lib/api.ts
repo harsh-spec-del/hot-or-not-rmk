@@ -23,7 +23,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase";
-import { validateRmkecEmail } from "@/lib/auth-service";
+import { validateRmkecEmail, genderMismatchMessage } from "@/lib/auth-service";
 
 // -----------------------------------------------------------------------------
 // Types (mirrors of the old store's contracts)
@@ -474,9 +474,29 @@ export const api = {
    * Reads (or first writes) the caller's campus role. A mismatch is refused
    * here and again by the role-immutability trigger in the database.
    */
+  /**
+   * The roster's answer for the signed-in caller. Returns null when the caller
+   * is not on the roster, which means no gender rule can be applied to them.
+   * The RPC only ever reveals the caller's own row.
+   */
+  async myExpectedRole(): Promise<Role | null> {
+    const { data, error } = await sb().rpc("my_expected_role");
+    if (error) return null;
+    return data === "boy" || data === "girl" ? (data as Role) : null;
+  },
+
   async claimRole(email: string, requestedRole: Role): Promise<AuthResult> {
     const user = await rawUser();
     if (!user) return { success: false, error: "Sign in failed. Please try again." };
+
+    // The roster decides, not the toggle. Checked before a profile exists so a
+    // wrong choice never creates one; the database trigger repeats the check.
+    const expected = await this.myExpectedRole();
+    if (expected && expected !== requestedRole) {
+      await sb().auth.signOut();
+      cachedSession = undefined;
+      return { success: false, error: genderMismatchMessage(expected) };
+    }
 
     const { data: existing, error: readErr } = await sb()
       .from("profiles")

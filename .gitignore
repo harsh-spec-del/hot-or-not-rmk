@@ -19,6 +19,13 @@ dist/
 .env.test.local
 .env.production.local
 
+# Student roster — real names, addresses and genders. The repository is public,
+# so the spreadsheet and the JSON derived from it stay local. Only the importer
+# and the enforcement rules are committed.
+student_list_with_gender_and_email.xlsx
+~$*.xlsx
+supabase/roster.local.json
+
 # Firebase
 # NOTE: .firebaserc IS committed on purpose - it only holds the (public)
 # project id, and without it `firebase deploy` cannot tell which project

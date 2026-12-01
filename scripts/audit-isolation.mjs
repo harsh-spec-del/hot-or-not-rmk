@@ -188,6 +188,9 @@ async function createAccount(db, email) {
     girlA: `audit.girlA.${stamp}@rmkec.ac.in`,
     girlB: `audit.girlB.${stamp}@rmkec.ac.in`,
     girlC: `audit.girlC.${stamp}@rmkec.ac.in`,
+    // Two accounts whose roster role is the opposite of what they will attempt.
+    probeBoy: `audit.probe.boy.${stamp}@rmkec.ac.in`,
+    probeGirl: `audit.probe.girl.${stamp}@rmkec.ac.in`,
   };
 
   console.log("=== creating accounts ===\n");
@@ -197,6 +200,11 @@ async function createAccount(db, email) {
     `select id from auth.users where email like 'audit.%' or email like 'shape.%' or email like 'iso.%' or email like 'probe.%' or email like 'sqlprobe.%' or email = 'admin@rmkec.ac.in'`
   );
   const staleIds = stale.map((r) => r.id);
+  await db.query(
+    `delete from public.student_roster
+      where email like 'audit.%' or email like 'shape.%' or email like 'iso.%'
+         or email like 'probe.%' or email like 'sqlprobe.%'`
+  );
   if (staleIds.length) {
     await db.query(`delete from auth.sessions where user_id = any($1)`, [staleIds]);
     await db.query(`delete from auth.users where id = any($1)`, [staleIds]);
@@ -230,7 +238,15 @@ async function createAccount(db, email) {
     await db.end();
     process.exit(1);
   }
-  console.log("  all five sessions issued\n");
+  console.log("  all seven sessions issued\n");
+
+  // Roster rows for the two probes. The other audit accounts stay off the
+  // roster on purpose, which also proves unlisted students are not blocked.
+  await db.query(
+    `insert into public.student_roster (email, gender) values ($1, 'girl'), ($2, 'boy')
+     on conflict (email) do update set gender = excluded.gender`,
+    [emails.probeBoy, emails.probeGirl]
+  );
 
   const allIds = Object.values(ids);
 
@@ -250,6 +266,51 @@ async function createAccount(db, email) {
 
   const gC = await rpc("onboard_girl", { p_alias: "judgeC", p_year: 2, p_dept: "ECE", p_section: "B" }, sessions.girlC.access_token);
   report("girl C onboards via onboard_girl", gC.status === 200 && gC.json?.success === true, `HTTP ${gC.status}`);
+
+  // --- 1b. The roster decides the role -----------------------------------
+  console.log("\n=== 1b. gender/role consistency ===\n");
+  const probeExpected = await rpc("my_expected_role", {}, sessions.probeBoy.access_token);
+  report(
+    "a signed-in student can read only their own expected role",
+    probeExpected.status === 200 && probeExpected.json === "girl",
+    `HTTP ${probeExpected.status} ${JSON.stringify(probeExpected.json)}`
+  );
+
+  const probeWrong = await rpc(
+    "onboard_boy",
+    { p_stage_name: "Roster Probe", p_year: 1, p_dept: "CSE", p_section: "A", p_photo_path: "candidates/probe/1.webp" },
+    sessions.probeBoy.access_token
+  );
+  report(
+    "a student listed as a girl cannot onboard as a boy",
+    probeWrong.status >= 400 && probeWrong.text.includes("Don't fuck around you are a girl"),
+    `HTTP ${probeWrong.status} ${probeWrong.text.slice(0, 90)}`
+  );
+
+  const probeWrongGirl = await rpc(
+    "onboard_girl",
+    { p_alias: "rosterProbe", p_year: 1, p_dept: "CSE", p_section: "A" },
+    sessions.probeGirl.access_token
+  );
+  report(
+    "a student listed as a boy cannot onboard as a girl",
+    probeWrongGirl.status >= 400 && probeWrongGirl.text.includes("Don't fuck around you are a boy"),
+    `HTTP ${probeWrongGirl.status} ${probeWrongGirl.text.slice(0, 90)}`
+  );
+
+  const probeRight = await rpc(
+    "onboard_girl",
+    { p_alias: "rosterProbe", p_year: 1, p_dept: "CSE", p_section: "A" },
+    sessions.probeBoy.access_token
+  );
+  report(
+    "the matching role is still allowed",
+    probeRight.status === 200 && probeRight.json?.success === true,
+    `HTTP ${probeRight.status}`
+  );
+  // Remove the probe's judge row so the counts below stay meaningful.
+  await db.query(`delete from voters where user_id = $1`, [ids.probeBoy]);
+  await db.query(`delete from profiles where id = $1`, [ids.probeBoy]);
 
   // --- 2. Role immutability ----------------------------------------------
   console.log("\n=== 2. role immutability ===\n");
@@ -636,6 +697,11 @@ async function createAccount(db, email) {
   // The audit log is append-only in production; the test just removes the lines
   // this run produced so the next run starts from a known state.
   await db.query(`delete from admin_audit_logs where created_at >= $1::timestamptz`, [runStartedAt]);
+  await db.query(
+    `delete from public.student_roster
+      where email like 'audit.%' or email like 'shape.%' or email like 'iso.%'
+         or email like 'probe.%' or email like 'sqlprobe.%'`
+  );
   const { rows: residue } = await db.query(
     `select
        (select count(*)::int from profiles) as profiles,

@@ -46,6 +46,14 @@ export function isStudentEmailInRange(cleanEmail: string): boolean {
   return serial >= STUDENT_EMAIL_MIN && serial <= STUDENT_EMAIL_MAX;
 }
 
+/**
+ * The one wording used whenever the chosen role contradicts the roster, so the
+ * form, the client guard and the database trigger never disagree.
+ */
+export function genderMismatchMessage(gender: "boy" | "girl"): string {
+  return `Don't fuck around you are a ${gender}`;
+}
+
 export function isReservedEmail(rawEmail: string): boolean {
   if (!rawEmail || typeof rawEmail !== "string") return false;
   return RESERVED_EMAILS.includes(rawEmail.trim().toLowerCase());
